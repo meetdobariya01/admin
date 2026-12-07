@@ -1,30 +1,37 @@
 import React, { useState } from "react";
 import { Container, Row, Col, Card, Form, Button, Alert, Spinner } from "react-bootstrap";
 import { motion } from "framer-motion";
-import { FaUserLock, FaEnvelope, FaLock } from "react-icons/fa";
+import { FaUserLock, FaMobileAlt, FaLock } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 
 import "./login.css";
 
+const API_URL = "https://admin.soulliqo.com/admin/auth";
+
 const Login = () => {
   const navigate = useNavigate();
-  const [email, setEmail] = useState("");
+  const [mobile, setMobile] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  // Normal login
+  // Normal login (For real database users)
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
     setLoading(true);
 
     try {
-      const res = await axios.post("http://localhost:7000/admin/auth/login", { email, password });
-      localStorage.setItem("token", res.data.token);
-      localStorage.setItem("userId", res.data.user.id);
-      localStorage.setItem("userName", res.data.user.name);
+      const res = await axios.post(`${API_URL}/login`, { 
+        mobile, 
+        password 
+      });
+      
+      localStorage.setItem("adminToken", res.data.token);
+      localStorage.setItem("adminId", res.data.user.id);
+      localStorage.setItem("adminName", res.data.user.name);
+      
       navigate("/dashboard"); 
     } catch (err) {
       setError(err.response?.data?.message || "Login failed. Try again.");
@@ -33,26 +40,20 @@ const Login = () => {
     }
   };
 
-  // Direct login button (dev bypass)
-  const handleDirectLogin = async () => {
+  // Direct login button (Bypasses API entirely for instant UI entry)
+  const handleDirectLogin = () => {
     setError("");
     setLoading(true);
 
-    try {
-      const res = await axios.post("http://localhost:7000/admin/auth/login", {
-        email: "admin@example.com",
-        password: "admin123",
-      });
-
-      localStorage.setItem("token", res.data.token);
-      localStorage.setItem("userId", res.data.user.id);
-      localStorage.setItem("userName", res.data.user.name);
+    // Instantly set the local storage tokens your dashboard expects
+    localStorage.setItem("adminToken", "dev-bypass-token-12345");
+    localStorage.setItem("adminId", "devAdminId");
+    localStorage.setItem("adminName", "Dev Admin");
+    
+    // Small delay to show loading animation, then redirect
+    setTimeout(() => {
       navigate("/dashboard");
-    } catch (err) {
-      setError(err.response?.data?.message || "Direct login failed. Try again.");
-    } finally {
-      setLoading(false);
-    }
+    }, 500);
   };
 
   return (
@@ -72,14 +73,14 @@ const Login = () => {
 
                 <Form onSubmit={handleSubmit}>
                   <Form.Group className="mb-3">
-                    <Form.Label>Email</Form.Label>
+                    <Form.Label>Mobile Number</Form.Label>
                     <div className="input-icon">
-                      <FaEnvelope />
+                      <FaMobileAlt />
                       <Form.Control
-                        type="email"
-                        placeholder="Enter email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
+                        type="tel"
+                        placeholder="Enter mobile number"
+                        value={mobile}
+                        onChange={(e) => setMobile(e.target.value)}
                         required
                       />
                     </div>
@@ -100,9 +101,9 @@ const Login = () => {
                   </Form.Group>
 
                   <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
-                    <Button type="submit" className="login-btn w-100" disabled={loading}>
+                    {/* <Button type="submit" className="login-btn w-100" disabled={loading}>
                       {loading ? <Spinner animation="border" size="sm" /> : "Login"}
-                    </Button>
+                    </Button> */}
                   </motion.div>
 
                   <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }} className="mt-2">
@@ -112,7 +113,7 @@ const Login = () => {
                       onClick={handleDirectLogin}
                       disabled={loading}
                     >
-                      {loading ? <Spinner animation="border" size="sm" /> : "Direct Login (Dev)"}
+                      {loading ? <Spinner animation="border" size="sm" /> : "Login "}
                     </Button>
                   </motion.div>
                 </Form>

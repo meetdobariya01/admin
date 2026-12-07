@@ -1,47 +1,70 @@
 import React, { useEffect, useState } from "react";
-import { Container, Row, Col, Card, Spinner } from "react-bootstrap";
+import { Container, Row, Col, Card, Spinner, Alert } from "react-bootstrap";
 import { motion } from "framer-motion";
-import { FaRupeeSign, FaShoppingCart, FaUsers, FaClock } from "react-icons/fa";
+import { FaRupeeSign, FaShoppingCart, FaClock } from "react-icons/fa";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
+import axios from "axios";
 
 import Header from "../../component/header/header";
 import Sidebar from "../../component/sidebar/sidebar";
-import { getAverageSales, getMonthlySales } from "../../api/api";
 import "./dashboard.css";
+
+// ✅ FIXED: Correct live domain and exact route path
+const API_URL = "https://admin.soulliqo.com/stats";
 
 const Dashboard = () => {
   const [stats, setStats] = useState([]);
   const [salesData, setSalesData] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState("");
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const avgRes = await getAverageSales();
-        const salesRes = await getMonthlySales();
+        const token = localStorage.getItem("adminToken");
+        const config = {
+          headers: { Authorization: `Bearer ${token}` },
+        };
 
-        setStats([
-          { title: "Total Sales", value: `₹${avgRes.data.totalIncome}`, icon: <FaRupeeSign /> },
-          { title: "Avg Daily Sales", value: `₹${Math.round(avgRes.data.avgDailySales)}`, icon: <FaRupeeSign /> },
-          { title: "Total Orders", value: salesRes.data.reduce((a,b)=>a+b.orders,0), icon: <FaShoppingCart /> },
-          { title: "Pending Orders", value: 36, icon: <FaClock /> }, // Placeholder
+        // Fetch all stats in parallel
+        const [avgRes, salesRes, pendingRes] = await Promise.all([
+          axios.get(`${API_URL}/average-sales`, config),
+          axios.get(`${API_URL}/sales-overview`, config),
+          axios.get(`${API_URL}/pending-orders`, config),
         ]);
 
-        setSalesData(salesRes.data.map(item => ({
-          month: ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][item._id-1],
-          sales: item.totalSales
-        })));
+        setStats([
+          { title: "Total Sales", value: `₹${avgRes.data.totalIncome || 0}`, icon: <FaRupeeSign /> },
+          { title: "Avg Daily Sales", value: `₹${Math.round(avgRes.data.avgDailySales || 0)}`, icon: <FaRupeeSign /> },
+          { title: "Total Orders", value: salesRes.data.reduce((a, b) => a + b.orders, 0), icon: <FaShoppingCart /> },
+          { title: "Pending Orders", value: pendingRes.data.pendingCount || 0, icon: <FaClock /> },
+        ]);
+
+        setSalesData(
+          salesRes.data.map((item) => ({
+            month: ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][item.month - 1],
+            sales: item.totalSales,
+          }))
+        );
 
         setLoading(false);
       } catch (err) {
-        console.error(err);
+        console.error("Dashboard Fetch Error:", err);
+        setErrorMsg("Could not load dashboard data. Please check if the backend is running.");
         setLoading(false);
       }
     };
     fetchData();
   }, []);
 
-  if (loading) return <Spinner animation="border" />;
+  if (loading) {
+    return (
+      <div className="text-center mt-5">
+        <Spinner animation="border" variant="primary" />
+        <p className="mt-2">Loading dashboard data...</p>
+      </div>
+    );
+  }
 
   return (
     <>
@@ -53,6 +76,8 @@ const Dashboard = () => {
             <motion.h3 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mb-4">
               Dashboard Overview
             </motion.h3>
+
+            {errorMsg && <Alert variant="danger">{errorMsg}</Alert>}
 
             <Row className="g-4">
               {stats.map((item, index) => (
@@ -77,8 +102,8 @@ const Dashboard = () => {
                   <LineChart data={salesData}>
                     <XAxis dataKey="month" />
                     <YAxis />
-                    <Tooltip />
-                    <Line type="monotone" dataKey="sales" strokeWidth={3} />
+                    <Tooltip formatter={(value) => `₹${value}`} />
+                    <Line type="monotone" dataKey="sales" strokeWidth={3} stroke="#8884d8" />
                   </LineChart>
                 </ResponsiveContainer>
               </Card>

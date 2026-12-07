@@ -6,7 +6,7 @@ import Sidebar from '../../component/sidebar/sidebar';
 import axios from "axios";
 import "./payment.css";
 
-const API = "http://localhost:7000/admin/orders"; // your backend endpoint
+const API = "https://admin.soulliqo.com/admin/orders"; // your backend endpoint
 
 const Payment = () => {
   const [payments, setPayments] = useState([]);

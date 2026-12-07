@@ -1,8 +1,8 @@
 
 import axios from "axios";
 
-const BASE_URL_PRODUCTS = "http://localhost:7000/admin/products";
-const BASE_URL_STATS = "http://localhost:7000/api/stats";
+const BASE_URL_PRODUCTS = "https://admin.soulliqo.com/admin/products";
+const BASE_URL_STATS = "https://admin.soulliqo.com/api/stats";
 
 // Axios instance with credentials
 const axiosInstance = axios.create({

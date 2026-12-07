@@ -80,9 +80,9 @@ const Sidebar = () => {
                 <FaBox /> Products
               </NavLink>
 
-              <NavLink to="/categories" className="nav-link" onClick={handleClose}>
+              {/* <NavLink to="/categories" className="nav-link" onClick={handleClose}>
                 <FaList /> Categories
-              </NavLink>
+              </NavLink> */}
 
               <NavLink to="/order" className="nav-link" onClick={handleClose}>
                 <FaShoppingCart /> Orders

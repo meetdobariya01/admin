@@ -7,7 +7,7 @@ import Sidebar from "../../component/sidebar/sidebar";
 import axios from "axios";
 import "./delivery.css";
 
-const API = "http://localhost:7000/admin/orders"; // backend endpoint
+const API = "https://admin.soulliqo.com/admin/orders"; // backend endpoint
 
 const Delivery = () => {
   const [orders, setOrders] = useState([]);

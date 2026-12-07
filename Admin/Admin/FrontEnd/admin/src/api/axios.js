@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: "http://localhost:7000/admin",
+  baseURL: "https://admin.soulliqo.com/admin",
 });
 
 // Add a request interceptor to include token automatically

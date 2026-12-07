@@ -5,7 +5,9 @@ import Header from "../../component/header/header";
 import Sidebar from "../../component/sidebar/sidebar";
 import "./customer.css";
 
-const API = "http://localhost:7000/api/stats/"; // Backend endpoint
+const API = window.location.hostname === "localhost"
+  ? "http://localhost:7000/api/stats"
+  : "https://admin.soulliqo.com/stats";
 
 const Customer = () => {
   const [customers, setCustomers] = useState([]);
@@ -14,14 +16,24 @@ const Customer = () => {
   useEffect(() => {
     const fetchCustomers = async () => {
       try {
-        const res = await fetch(API, { credentials: "include" });
+        const token = localStorage.getItem("adminToken");
+        
+        const res = await fetch(API, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        if (!res.ok) throw new Error("Failed to fetch");
+
         const data = await res.json();
 
-        // Map backend data to frontend format
+        // ✅ Maps data safely
         const formatted = data.map((user) => ({
-          name: user.name || "Unknown", // Use 'name' field from backend
+          name: user.name || "Unknown",
           email: user.email || "N/A",
-          phone: user.phone || "N/A",
+          // ✅ Checks for phone or mobile just in case
+          phone: user.phone || user.mobile || "N/A", 
           orders: user.orderCount || 0,
           spend: `₹${(user.totalSpent || 0).toLocaleString()}`,
         }));
@@ -88,6 +100,13 @@ const Customer = () => {
                         <td>{customer.spend}</td>
                       </motion.tr>
                     ))}
+                    {customers.length === 0 && (
+                      <tr>
+                        <td colSpan="5" className="text-center py-4">
+                          No customers found.
+                        </td>
+                      </tr>
+                    )}
                   </tbody>
                 </Table>
               </motion.div>

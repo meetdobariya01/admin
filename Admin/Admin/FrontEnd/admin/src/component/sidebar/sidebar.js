@@ -34,7 +34,7 @@ const Sidebar = () => {
       {/* ===== MOBILE HEADER ===== */}
       {isMobile && (
         <div className="mobile-header">
-          <div className="logo">LOGO</div>
+          <div className="logo">Soulliqo</div>
           <FaBars className="menu-icon" onClick={() => setOpen(true)} />
         </div>
       )}

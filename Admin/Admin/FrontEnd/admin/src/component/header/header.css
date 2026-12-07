@@ -10,7 +10,7 @@
 /* ===== MAIN HEADER ===== */
 .main-header {
   height: 60px;
-  background: #ffffff;
+  background: linear-gradient(180deg, #0f172a, #020617);
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
   padding: 0;
 }
@@ -31,7 +31,7 @@
 .nav-links .nav-link {
   margin-left: 18px;
   font-weight: 500;
-  color: #111827;
+  color: #fff;
 }
 
 .nav-links .nav-link:hover {

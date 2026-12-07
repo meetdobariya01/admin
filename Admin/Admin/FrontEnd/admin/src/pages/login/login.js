@@ -108,8 +108,8 @@ const Login = () => {
 
                   <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }} className="mt-2">
                     <Button
-                      variant="secondary"
-                      className="w-100"
+                      variant="outline-dark"
+                      className="w-100 mt-4"
                       onClick={handleDirectLogin}
                       disabled={loading}
                     >

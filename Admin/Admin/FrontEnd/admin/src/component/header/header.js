@@ -22,7 +22,7 @@ const Header = () => {
             <Container fluid>
               {/* Logo */}
               <Navbar.Brand href="/" className="brand">
-                <img src="/images/logo.jpg" alt="Logo" className="brand-logo" />
+                <img src="/images/logo.webp" alt="Logo" className="brand-logo" />
               </Navbar.Brand>
 
               {/* Mobile Toggle */}
